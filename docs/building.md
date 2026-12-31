@@ -2,16 +2,32 @@
 
 [← Back to the README](../README.en.md) · [Español](compilar.md)
 
-How to go from source code to an installer ready to upload to GitHub Releases.
+GitHub builds and publishes every version by itself. Building on your PC is only needed to try out changes.
 
-## Requirements
+## Publishing a version
 
-- Windows 10 or 11 (64-bit)
-- [Python](https://www.python.org/downloads/) 3.10 or newer (tick *Add python.exe to PATH* when installing)
-- [Inno Setup](https://jrsoftware.org/isdl.php) 6.3 or newer
-- [PlatformIO](https://platformio.org/) (firmware only)
+1. Change `VERSION` in `app/ulumiglow/__init__.py`. It is the only place where the number is written.
+2. Add a section with that number to `CHANGELOG.md` (`## [2.1.0] - date`). That text becomes the release description.
+3. Push your changes and then the tag, with a leading `v`:
+   ```powershell
+   git push
+   git tag v2.1.0
+   git push origin v2.1.0
+   ```
 
-## 1. Run from source
+A few minutes later the release appears with the installer and the portable version. Follow the progress in the **Actions** tab. If the tag does not match `VERSION`, or the changelog section is missing, the build stops and nothing is published.
+
+**Trying it without publishing:** use **Actions → Release → Run workflow**. It builds the same files and leaves them to download at the bottom of that run, without creating a release.
+
+The process lives in [`.github/workflows/release.yml`](../.github/workflows/release.yml).
+
+### New version notice
+
+The app checks the latest GitHub release on startup and once a day. If it is newer, it says so in the window, in the tray menu and with a single notification. It does not download or install anything, and versions marked as *pre-release* are not announced.
+
+## Running from source
+
+You need Windows 10 or 11 (64-bit) and [Python](https://www.python.org/downloads/) 3.10 or newer (tick *Add python.exe to PATH* when installing).
 
 ```powershell
 cd app
@@ -21,36 +37,17 @@ python main.py
 
 `python main.py --tray` starts straight in the tray, just like when it starts with Windows.
 
-## 2. Build the app
+## Building on your PC
 
-Double-click `app\build.bat` (or run it from a terminal). It installs what is needed, runs PyInstaller and leaves the app in:
+Double-click `app\build.bat`. It leaves in `app\dist`:
 
-```
-app\dist\UlumiGlow\UlumiGlow.exe
-```
+| File | What it is |
+|---|---|
+| `UlumiGlow\UlumiGlow.exe` | The app, to try it out |
+| `UlumiGlow_Setup_x.y.z.exe` | Installer. Needs [Inno Setup 6](https://jrsoftware.org/isdl.php) (6.3 or newer); skipped if missing |
+| `UlumiGlow_Portable_x.y.z.zip` | Portable version: keeps its settings in its own `datos` folder |
 
-Open that `.exe` and check that it works before going on.
-
-## 3. Build the installer
-
-1. Open `app\installer\UlumiGlow.iss` in Inno Setup.
-2. If the version changed, update `#define AppVersion` at the top of the file (and `VERSION` in `app\ulumiglow\__init__.py`).
-3. Compile with **Build → Compile** (`Ctrl+F9`).
-
-The installer ends up in `app\dist\UlumiGlow_Setup_2.0.0.exe`. It:
-
-- Installs for the current user, without asking for administrator rights.
-- Offers **Start UlumiGlow with Windows** (checked by default): it adds a startup-folder shortcut that runs the app with `--tray`.
-- Offers a desktop shortcut (unchecked by default).
-- Closes the app, if running, before uninstalling.
-
-## 4. Publish the release on GitHub
-
-1. Push your changes and create a version tag, for example `v2.0.0`.
-2. On GitHub, go to **Releases → Draft a new release**, pick the tag and paste the notes from [CHANGELOG.md](../CHANGELOG.md).
-3. Attach `UlumiGlow_Setup_2.0.0.exe` and publish.
-
-> `.exe` files are not committed to the repository (they are in `.gitignore`): they only go in Releases.
+The installer is per user, without administrator rights. It offers to start with Windows (checked) and a desktop shortcut (unchecked).
 
 ### Link preview
 

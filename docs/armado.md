@@ -76,7 +76,7 @@ En [`firmware/src/main.cpp`](../firmware/src/main.cpp):
 |---|---|---|
 | `PIN_R`, `PIN_G`, `PIN_B` | 4, 5, 6 | Pines de cada color. Si los colores salen cambiados, podés corregirlo acá |
 | `BRIGHT_LIMIT` | 160 | Brillo máximo (0-255). Con MOSFETs de nivel lógico se puede subir a 255 |
-| `STREAM_TIMEOUT_MS` | 3000 | Tiempo sin datos (en ms) para apagar la tira en Ambilight y Audio |
+| `STREAM_TIMEOUT_MS` | 3000 | Tiempo sin datos (en ms) para apagar la tira en Pantalla y Audio |
 
 ## Solución de problemas
 

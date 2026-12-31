@@ -76,7 +76,7 @@ In [`firmware/src/main.cpp`](../firmware/src/main.cpp):
 |---|---|---|
 | `PIN_R`, `PIN_G`, `PIN_B` | 4, 5, 6 | Pin for each color. If colors come out swapped you can fix it here |
 | `BRIGHT_LIMIT` | 160 | Maximum brightness (0-255). With logic-level MOSFETs it can go up to 255 |
-| `STREAM_TIMEOUT_MS` | 3000 | Time without data (ms) before turning the strip off in Ambilight and Audio |
+| `STREAM_TIMEOUT_MS` | 3000 | Time without data (ms) before turning the strip off in Screen and Audio |
 
 ## Troubleshooting
 

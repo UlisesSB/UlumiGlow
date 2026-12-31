@@ -2,16 +2,32 @@
 
 [← Volver al README](../README.md) · [English](building.md)
 
-Cómo pasar del código fuente a un instalador listo para subir a GitHub Releases.
+GitHub compila y publica cada versión solo. Compilar en tu PC hace falta únicamente para probar cambios.
 
-## Requisitos
+## Publicar una versión
 
-- Windows 10 u 11 (64 bits)
-- [Python](https://www.python.org/downloads/) 3.10 o superior (marcá *Add python.exe to PATH* al instalarlo)
-- [Inno Setup](https://jrsoftware.org/isdl.php) 6.3 o superior
-- [PlatformIO](https://platformio.org/) (solo para el firmware)
+1. Cambiá el número en `VERSION`, en `app/ulumiglow/__init__.py`. Es el único lugar donde se escribe.
+2. Agregá una sección con ese número en `CHANGELOG.md` (`## [2.1.0] - fecha`). Ese texto va a ser la descripción de la release.
+3. Subí los cambios y después la etiqueta, con una `v` adelante:
+   ```powershell
+   git push
+   git tag v2.1.0
+   git push origin v2.1.0
+   ```
 
-## 1. Probar desde el código
+En unos minutos aparece la release con el instalador y la versión portable. El avance se ve en la pestaña **Actions**. Si la etiqueta no coincide con `VERSION`, o falta la sección en el changelog, la compilación se detiene y no publica nada.
+
+**Probar sin publicar:** en **Actions → Release → Run workflow**. Compila lo mismo y deja los archivos para descargar al pie de esa ejecución, sin crear una release.
+
+El proceso está en [`.github/workflows/release.yml`](../.github/workflows/release.yml).
+
+### Aviso de versión nueva
+
+El programa consulta la última release de GitHub al arrancar y una vez por día. Si es más nueva, avisa en la ventana, en el menú de la bandeja y con una sola notificación. No descarga ni instala nada, y las versiones marcadas como *pre-release* no se avisan.
+
+## Probar desde el código
+
+Necesitás Windows 10 u 11 (64 bits) y [Python](https://www.python.org/downloads/) 3.10 o superior (marcá *Add python.exe to PATH* al instalarlo).
 
 ```powershell
 cd app
@@ -21,36 +37,17 @@ python main.py
 
 `python main.py --tray` arranca directo en la bandeja, igual que cuando se inicia con Windows.
 
-## 2. Generar el programa
+## Compilar en tu PC
 
-Hacé doble clic en `app\build.bat` (o ejecutalo desde una terminal). Instala lo necesario, corre PyInstaller y deja el programa en:
+Hacé doble clic en `app\build.bat`. Deja en `app\dist`:
 
-```
-app\dist\UlumiGlow\UlumiGlow.exe
-```
+| Archivo | Qué es |
+|---|---|
+| `UlumiGlow\UlumiGlow.exe` | El programa, para probarlo |
+| `UlumiGlow_Setup_x.y.z.exe` | Instalador. Necesita [Inno Setup 6](https://jrsoftware.org/isdl.php) (6.3 o superior); si no está, se saltea |
+| `UlumiGlow_Portable_x.y.z.zip` | Versión portable: guarda la configuración en su propia carpeta `datos` |
 
-Antes de seguir, abrí ese `.exe` y comprobá que funcione.
-
-## 3. Generar el instalador
-
-1. Abrí `app\installer\UlumiGlow.iss` con Inno Setup.
-2. Si cambiaste de versión, actualizá `#define AppVersion` al principio del archivo (y `VERSION` en `app\ulumiglow\__init__.py`).
-3. Compilá con **Build → Compile** (`Ctrl+F9`).
-
-El instalador queda en `app\dist\UlumiGlow_Setup_2.0.0.exe`. Lo que hace:
-
-- Instala para el usuario actual, sin pedir permisos de administrador.
-- Ofrece **Iniciar UlumiGlow con Windows** (marcado por defecto): crea un acceso directo en la carpeta de inicio que abre la app con `--tray`.
-- Ofrece un acceso directo en el escritorio (desmarcado por defecto).
-- Al desinstalar, cierra la app si está abierta.
-
-## 4. Publicar la versión en GitHub
-
-1. Subí los cambios y creá una etiqueta con la versión, por ejemplo `v2.0.0`.
-2. En GitHub, entrá a **Releases → Draft a new release**, elegí la etiqueta y pegá las notas de [CHANGELOG.md](../CHANGELOG.md).
-3. Adjuntá `UlumiGlow_Setup_2.0.0.exe` y publicá.
-
-> Los `.exe` no se suben al repositorio (están en `.gitignore`): solo van en Releases.
+El instalador es para el usuario actual, sin permisos de administrador. Ofrece iniciar con Windows (marcado) y un acceso directo en el escritorio (desmarcado).
 
 ### Vista previa al compartir el repositorio
 

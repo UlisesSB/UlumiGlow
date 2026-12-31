@@ -2,12 +2,14 @@
 ;  UlumiGlow - instalador para Windows (Inno Setup 6)
 ;  Copyright (c) 2025-2026 Ulises Agustin Rodriguez - Licencia MIT
 ;
-;  Antes de compilar este script, generá el programa con app\build.bat
-;  (crea app\dist\UlumiGlow\). El instalador queda en app\dist\.
+;  Lo compila app\build.bat, que le pasa el número de versión.
+;  El instalador queda en app\dist\.
 ; =====================================================================
 
 #define AppName      "UlumiGlow"
-#define AppVersion   "2.0.0"
+#ifndef AppVersion
+  #error Este instalador se compila con app\build.bat
+#endif
 #define AppPublisher "Ulises Agustin Rodriguez"
 #define AppURL       "https://github.com/UlisesSB/UlumiGlow"
 #define AppExe       "UlumiGlow.exe"

@@ -7,10 +7,17 @@ import os
 import sys
 
 APP_NAME = "UlumiGlow"
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 
-# Carpeta de datos del usuario (config + log): %APPDATA%\UlumiGlow
-DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~/.config"), APP_NAME)
+# La versión portable trae un archivo portable.txt al lado del .exe.
+EXE_DIR = os.path.dirname(sys.executable)
+PORTABLE = getattr(sys, "frozen", False) and os.path.exists(os.path.join(EXE_DIR, "portable.txt"))
+
+# Datos del usuario (config + log): %APPDATA%\UlumiGlow, o "datos" en la portable.
+if PORTABLE:
+    DATA_DIR = os.path.join(EXE_DIR, "datos")
+else:
+    DATA_DIR = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~/.config"), APP_NAME)
 os.makedirs(DATA_DIR, exist_ok=True)
 
 # Carpeta de recursos (assets y web). Con PyInstaller viven en sys._MEIPASS.

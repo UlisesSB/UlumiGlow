@@ -2,6 +2,27 @@
 
 Todos los cambios importantes del proyecto. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [2.1.0] - 2026-12-31
+
+Interfaz nueva. El funcionamiento y el firmware no cambian: no hace falta volver a cargar el ESP32.
+
+### Agregado
+- **Versión portable**: se descomprime y se usa sin instalar. Guarda la configuración en su propia carpeta.
+- **Aviso de versión nueva** en la ventana, en el menú de la bandeja y con una única notificación. Solo avisa: no descarga ni instala nada.
+- GitHub compila y publica cada versión automáticamente, con instalador y portable.
+
+### Cambiado
+- La ventana ahora es un dibujo del monitor con la tira LED alrededor, y reemplaza al estilo *liquid glass*. Es más chica (760 × 560) y se quitaron los efectos de vidrio.
+- La zona se elige tocando un borde del monitor o arrastrando sobre la pantalla.
+- En el modo Color, la pantalla dibujada es el selector. En el modo Audio, muestra los últimos latidos enviados a la tira.
+- El monitor, la curva de color y el puerto pasaron a *Ajustes*.
+- Los modos se llaman *Pantalla*, *Color* y *Audio*, en la ventana y en el menú de la bandeja.
+- La intro ocurre en el mismo monitor y dura menos.
+- Banners y capturas nuevas.
+
+### Corregido
+- Un clic suelto sobre la captura ya no reemplaza la zona elegida.
+
 ## [2.0.0] - 2026-10-26
 
 El proyecto pasa a llamarse **UlumiGlow** (antes *UlisesGlow*).

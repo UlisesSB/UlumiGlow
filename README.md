@@ -33,25 +33,25 @@ UlumiGlow es gratuito y de código abierto. Si te sirve, puedes ayudarme a segui
 
 ## Características
 
-- **Ambilight**: la tira copia el color de la parte de la pantalla que elijas.
-- **Mapa de zona** con presets (arriba, abajo, izquierda, derecha o toda la pantalla) o una **zona personalizada** que marcás arrastrando sobre una captura de tu monitor.
-- **Color fijo**: elegís un color y queda puesto, aunque cierres el programa.
-- **Modo audio**: la tira late con el sonido de la PC. Los graves marcan el pulso, los agudos hacen girar los colores.
+- **Pantalla (Ambilight)**: la tira copia el color de la parte de la pantalla que elijas.
+- **La zona se elige en un dibujo de tu monitor**: tocás un borde y se prende ese lado de la tira, o arrastrás sobre la pantalla para marcar una zona propia.
+- **Color**: elegís un color y queda puesto, aunque cierres el programa.
+- **Audio**: la tira late con el sonido de la PC. Los graves marcan el pulso, los agudos hacen girar los colores.
 - **Vive en la bandeja**: un clic enciende o apaga, y el clic derecho abre el menú.
 - **Se reconecta solo** si desenchufás y volvés a enchufar el ESP32.
-- **Apagado seguro**: en Ambilight y Audio, si la PC deja de mandar datos, la tira se apaga sola.
+- **Apagado seguro**: en Pantalla y Audio, si la PC deja de mandar datos, la tira se apaga sola.
 - **Cuida tus MOSFETs**: el firmware limita el brillo máximo para que no calienten.
-- Interfaz *liquid glass* azul, brillo general y dos curvas de color para comparar.
+- **Ventana chica y liviana**: lo de todos los días a la vista; el monitor, la curva de color y el puerto, en *Ajustes*.
 
 ## Capturas
 
 <p align="center">
   <img src="docs/img/app-intro.jpg" width="49%" alt="Intro de UlumiGlow">
-  <img src="docs/img/app-ambilight.jpg" width="49%" alt="Modo Ambilight con mapa de zona">
+  <img src="docs/img/app-ambilight.jpg" width="49%" alt="Modo Pantalla, con la zona de captura marcada en el monitor">
 </p>
 <p align="center">
-  <img src="docs/img/app-color-fijo.jpg" width="49%" alt="Modo color fijo">
-  <img src="docs/img/app-audio.jpg" width="49%" alt="Modo audio">
+  <img src="docs/img/app-color-fijo.jpg" width="49%" alt="Modo Color">
+  <img src="docs/img/app-audio.jpg" width="49%" alt="Modo Audio">
 </p>
 
 ## Cómo funciona
@@ -104,7 +104,9 @@ La guía paso a paso, con consejos y solución de problemas, está en **[docs/ar
 
 1. **Armá el circuito** siguiendo el esquema de arriba.
 2. **Cargá el firmware** en el ESP32-C3 con [PlatformIO](https://platformio.org/): abrí la carpeta `firmware/` en VS Code y tocá *Upload* (o ejecutá `pio run -t upload`).
-3. **Instalá la app** descargando `UlumiGlow_Setup_x.y.z.exe` desde [Releases](https://github.com/UlisesSB/UlumiGlow/releases/latest).
+3. **Descargá la app** desde [Releases](https://github.com/UlisesSB/UlumiGlow/releases/latest):
+   - `UlumiGlow_Setup_x.y.z.exe`: instalador, con la opción de iniciar con Windows.
+   - `UlumiGlow_Portable_x.y.z.zip`: portable. Descomprimilo y abrí `UlumiGlow.exe`, sin instalar nada.
 4. Conectá el ESP32 por USB. UlumiGlow lo detecta solo y la tira se enciende.
 
 ## Uso
@@ -112,14 +114,16 @@ La guía paso a paso, con consejos y solución de problemas, está en **[docs/ar
 | Acción | Resultado |
 |---|---|
 | Clic en el ícono de la bandeja | Enciende o apaga la tira |
-| Clic derecho → *Modo* | Cambia entre Ambilight, Color fijo y Audio |
+| Clic derecho → *Modo* | Cambia entre Pantalla, Color y Audio |
 | Clic derecho → *Configuración…* | Abre la ventana con todas las opciones |
 | Cerrar la ventana | La manda a la bandeja; el programa sigue funcionando |
 | Clic derecho → *Salir* | Cierra UlumiGlow (el color fijo queda puesto, los demás modos apagan la tira) |
 
 Al abrir el programa a mano aparece una intro y después podés elegir **Configurar** o **Minimizar a la bandeja**. Cuando arranca con Windows va directo a la bandeja.
 
-La configuración se guarda en `%APPDATA%\UlumiGlow\config.json` y el registro de errores en `ulumiglow.log`, en la misma carpeta.
+La configuración se guarda en `%APPDATA%\UlumiGlow\config.json` y el registro de errores en `ulumiglow.log`, en la misma carpeta. La versión portable los guarda en su propia carpeta `datos`.
+
+Cuando hay una versión nueva, UlumiGlow te avisa y vos decidís si bajarla. Para eso consulta las releases de GitHub una vez por día; no envía ningún dato tuyo.
 
 ## Protocolo
 
@@ -127,7 +131,7 @@ La app y el firmware se hablan con paquetes de 4 bytes a **115200 baudios**:
 
 | Paquete | Uso | Si la PC deja de enviar |
 |---|---|---|
-| `0xAA R G B` | Color en vivo (Ambilight, Audio) | La tira se apaga a los 3 s |
+| `0xAA R G B` | Color en vivo (Pantalla, Audio) | La tira se apaga a los 3 s |
 | `0xAB R G B` | Color fijo (y apagado al pausar) | El color queda puesto |
 
 ## Desarrollo
@@ -139,7 +143,7 @@ python main.py           # con intro
 python main.py --tray    # directo a la bandeja
 ```
 
-Cómo generar el `.exe`, el instalador y publicar una versión: **[docs/compilar.md](docs/compilar.md)**.
+Cómo compilar y publicar una versión (GitHub lo hace solo): **[docs/compilar.md](docs/compilar.md)**.
 
 ## Estructura del repositorio
 
@@ -151,7 +155,7 @@ UlumiGlow/
 │   │   └── ui/             Ventana: window.py + web/ (HTML, CSS, JS)
 │   ├── assets/             Íconos de la app
 │   ├── installer/          Script de Inno Setup
-│   ├── build.bat           Genera el .exe con PyInstaller
+│   ├── build.bat           Genera el .exe, el instalador y la portable
 │   └── requirements.txt
 ├── firmware/               Firmware del ESP32-C3 (PlatformIO)
 ├── assets/                 Logo (SVG y PNG 4096 px), ícono y banners
@@ -168,7 +172,7 @@ UlumiGlow/
 
 Distribuido bajo la licencia **MIT**: podés usarlo, modificarlo y compartirlo libremente, siempre que mantengas el aviso de copyright con el crédito al autor. Ver [LICENSE](LICENSE).
 
-La fuente [Inter](https://github.com/rsms/inter) que usa la interfaz se distribuye bajo la SIL Open Font License 1.1.
+La fuente [Onest](https://github.com/googlefonts/onest) que usa la interfaz se distribuye bajo la SIL Open Font License 1.1.
 
 ## Autor
 

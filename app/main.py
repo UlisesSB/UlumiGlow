@@ -2,6 +2,7 @@
 
     python main.py          abre con la intro animada
     python main.py --tray   arranca directo en la bandeja (lo usa el inicio de Windows)
+    python main.py --check  comprueba que cargue todo y sale (lo usa la compilación)
 
 Copyright (c) 2025-2026 Ulises Agustin Rodriguez - Licencia MIT
 """
@@ -13,7 +14,7 @@ import sys
 import threading
 from logging.handlers import RotatingFileHandler
 
-from ulumiglow import DATA_DIR, VERSION
+from ulumiglow import DATA_DIR, EXE_DIR, PORTABLE, VERSION
 
 INSTANCE_PORT = 47231   # puerto local para evitar dos UlumiGlow a la vez
 
@@ -48,9 +49,39 @@ def single_instance(on_show):
     return True
 
 
+def unblock_dlls():
+    """Windows marca lo que sale de un .zip descargado, y .NET no carga DLL marcadas.
+
+    Solo en la portable: quita esa marca de las DLL propias.
+    """
+    for folder, _, files in os.walk(EXE_DIR):
+        for name in files:
+            if name.lower().endswith(".dll"):
+                try:
+                    os.remove(os.path.join(folder, name) + ":Zone.Identifier")
+                except OSError:
+                    pass   # no estaba marcada
+
+
+def check():
+    try:
+        import pyaudiowpatch  # noqa: F401
+        import webview.platforms.winforms  # noqa: F401
+        import ulumiglow.app  # noqa: F401
+        logging.info("Prueba de carga: OK")
+        return 0
+    except BaseException:
+        logging.exception("Prueba de carga: falló")
+        return 1
+
+
 def main():
     setup_logging()
-    logging.info("=== UlumiGlow %s ===", VERSION)
+    logging.info("=== UlumiGlow %s%s ===", VERSION, " (portable)" if PORTABLE else "")
+    if PORTABLE:
+        unblock_dlls()
+    if "--check" in sys.argv:
+        sys.exit(check())
     start_hidden = "--tray" in sys.argv
 
     from ulumiglow.app import App

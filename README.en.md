@@ -20,21 +20,21 @@ The project is meant to stay **simple**: few parts, short code and no complicate
 
 ## Features
 
-- **Ambilight**: the strip mirrors the color of whichever part of the screen you choose.
-- **Zone map** with presets (top, bottom, left, right or full screen) or a **custom zone** you draw by dragging over a capture of your monitor.
+- **Screen (Ambilight)**: the strip mirrors the color of whichever part of the screen you choose.
+- **Pick the zone on a drawing of your monitor**: click an edge and that side of the strip lights up, or drag across the screen to mark your own zone.
 - **Solid color**: pick a color and it stays on, even after closing the app.
 - **Audio mode**: the strip pulses with your PC's sound. Bass drives the beat, treble spins the colors.
 - **Lives in the tray**: one click turns it on or off, right click opens the menu.
 - **Reconnects automatically** if you unplug and plug the ESP32 back in.
-- **Safe shutdown**: in Ambilight and Audio modes, the strip turns off by itself if the PC stops sending data.
+- **Safe shutdown**: in Screen and Audio modes, the strip turns off by itself if the PC stops sending data.
 - **Protects your MOSFETs**: the firmware caps the maximum brightness so they stay cool.
-- Blue *liquid glass* interface, global brightness and two color curves to compare.
+- **Small, light window**: everyday controls up front; monitor, color curve and port under *Ajustes* (settings).
 
 ## Screenshots
 
 <p align="center">
   <img src="docs/img/app-intro.jpg" width="49%" alt="UlumiGlow intro">
-  <img src="docs/img/app-ambilight.jpg" width="49%" alt="Ambilight mode with zone map">
+  <img src="docs/img/app-ambilight.jpg" width="49%" alt="Screen mode, with the capture zone marked on the monitor">
 </p>
 <p align="center">
   <img src="docs/img/app-color-fijo.jpg" width="49%" alt="Solid color mode">
@@ -93,7 +93,9 @@ The step-by-step guide, with tips and troubleshooting, is in **[docs/assembly.md
 
 1. **Build the circuit** following the diagram above.
 2. **Flash the firmware** to the ESP32-C3 with [PlatformIO](https://platformio.org/): open the `firmware/` folder in VS Code and click *Upload* (or run `pio run -t upload`).
-3. **Install the app** by downloading `UlumiGlow_Setup_x.y.z.exe` from [Releases](https://github.com/UlisesSB/UlumiGlow/releases/latest).
+3. **Download the app** from [Releases](https://github.com/UlisesSB/UlumiGlow/releases/latest):
+   - `UlumiGlow_Setup_x.y.z.exe`: installer, with the option to start with Windows.
+   - `UlumiGlow_Portable_x.y.z.zip`: portable. Unzip it and open `UlumiGlow.exe`, nothing to install.
 4. Plug the ESP32 in over USB. UlumiGlow finds it automatically and the strip lights up.
 
 ## Usage
@@ -101,14 +103,16 @@ The step-by-step guide, with tips and troubleshooting, is in **[docs/assembly.md
 | Action | Result |
 |---|---|
 | Click the tray icon | Turns the strip on or off |
-| Right click → *Modo* | Switches between Ambilight, Solid color and Audio |
+| Right click → *Modo* | Switches between *Pantalla* (screen), *Color* and *Audio* |
 | Right click → *Configuración…* | Opens the settings window |
 | Close the window | Sends it to the tray; the app keeps running |
 | Right click → *Salir* | Quits UlumiGlow (solid color stays on, other modes turn the strip off) |
 
 When you open the app manually an intro plays, then you can choose **Configurar** (settings) or **Minimizar a la bandeja** (minimize to tray). When it starts with Windows it goes straight to the tray.
 
-Settings are stored in `%APPDATA%\UlumiGlow\config.json` and the error log in `ulumiglow.log` in the same folder.
+Settings are stored in `%APPDATA%\UlumiGlow\config.json` and the error log in `ulumiglow.log` in the same folder. The portable version keeps them in its own `datos` folder.
+
+When there is a new version, UlumiGlow lets you know and you decide whether to download it. To do so it checks the GitHub releases once a day; it does not send any of your data.
 
 ## Protocol
 
@@ -116,7 +120,7 @@ The app and the firmware talk using 4-byte packets at **115200 baud**:
 
 | Packet | Use | If the PC stops sending |
 |---|---|---|
-| `0xAA R G B` | Live color (Ambilight, Audio) | The strip turns off after 3 s |
+| `0xAA R G B` | Live color (Screen, Audio) | The strip turns off after 3 s |
 | `0xAB R G B` | Solid color (also used to switch off when paused) | The color stays on |
 
 ## Development
@@ -128,7 +132,7 @@ python main.py           # with intro
 python main.py --tray    # straight to the tray
 ```
 
-How to build the `.exe`, the installer and publish a release: **[docs/building.md](docs/building.md)**.
+How to build and publish a release (GitHub does it by itself): **[docs/building.md](docs/building.md)**.
 
 ## Repository layout
 
@@ -140,7 +144,7 @@ UlumiGlow/
 │   │   └── ui/             Window: window.py + web/ (HTML, CSS, JS)
 │   ├── assets/             App icons
 │   ├── installer/          Inno Setup script
-│   ├── build.bat           Builds the .exe with PyInstaller
+│   ├── build.bat           Builds the .exe, the installer and the portable version
 │   └── requirements.txt
 ├── firmware/               ESP32-C3 firmware (PlatformIO)
 ├── assets/                 Logo (SVG and 4096 px PNG), icon and banners
@@ -157,7 +161,7 @@ UlumiGlow/
 
 Released under the **MIT** license: you are free to use, modify and share it, as long as you keep the copyright notice crediting the author. See [LICENSE](LICENSE).
 
-The [Inter](https://github.com/rsms/inter) typeface used by the interface is distributed under the SIL Open Font License 1.1.
+The [Onest](https://github.com/googlefonts/onest) typeface used by the interface is distributed under the SIL Open Font License 1.1.
 
 ## Author
 

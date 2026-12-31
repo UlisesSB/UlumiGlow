@@ -2,8 +2,9 @@
 
 import logging
 import threading
+import webbrowser
 
-from . import config
+from . import config, updates
 from .device import Device
 from .engine import Engine
 from .tray import Tray
@@ -16,6 +17,7 @@ class App:
         self.device = Device(self.cfg["port"])
         self.engine = Engine(self.cfg, self.device)
         self.show_intro = show_intro
+        self.new_version = None   # número de la versión nueva, si hay
         self.window = None
         self.tray = None
         self._quitting = False
@@ -44,6 +46,18 @@ class App:
         if self.window:
             self.window.hide()
 
+    def open_release(self):
+        webbrowser.open(updates.PAGE_URL)
+
+    def _on_new_version(self, version):
+        """Queda a la vista en la ventana y el menú; la notificación sale una sola vez."""
+        logging.info("Hay una versión nueva: %s", version)
+        self.new_version = version
+        self.tray.refresh()
+        if self.cfg["notified_version"] != version:
+            self.update({"notified_version": version})
+            self.tray.notify(f"Ya está la versión {version}. Podés bajarla desde el menú del ícono.")
+
     def quit(self):
         logging.info("Salir")
         self._quitting = True
@@ -66,6 +80,7 @@ class App:
         self.engine.start()
         self.tray = Tray(self)
         self.tray.start()
+        updates.watch(self._on_new_version)
         self.window = ui.create_window(self, hidden=start_hidden)
         self.window.events.closing += self._on_closing
         ui.run()   # bloquea hasta que se destruye la ventana

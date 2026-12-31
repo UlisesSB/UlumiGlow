@@ -39,6 +39,7 @@ class Api:
             "status": app.device.status,
             "enabled": app.cfg["enabled"],
             "mode": app.cfg["mode"],
+            "new_version": app.new_version,
         }
 
     def set_config(self, patch):
@@ -66,6 +67,9 @@ class Api:
         img.save(buf, "JPEG", quality=80)
         return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
+    def open_release(self):
+        self._app.open_release()
+
     def hide(self):
         self._app.hide_window()
 
@@ -81,9 +85,9 @@ def create_window(app, hidden):
         APP_NAME,
         url=resource("ulumiglow", "ui", "web", "index.html"),
         js_api=Api(app),
-        width=1040, height=680, min_size=(920, 620),
+        width=760, height=560, resizable=False,
         frameless=True, easy_drag=False,
-        background_color="#050a1c",
+        background_color="#26356b",
         hidden=hidden,
     )
 

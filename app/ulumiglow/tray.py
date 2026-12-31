@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 
 from . import APP_NAME, resource
 
-MODE_NAMES = {"ambilight": "Ambilight", "fixed": "Color fijo", "audio": "Audio"}
+MODE_NAMES = {"ambilight": "Pantalla", "fixed": "Color", "audio": "Audio"}
 
 
 def _badge(base, on):
@@ -56,6 +56,8 @@ class Tray:
             ])),
             pystray.MenuItem("Configuración…", lambda: app.show_window()),
             pystray.Menu.SEPARATOR,
+            pystray.MenuItem(lambda _i: f"Bajar la versión {app.new_version}…", lambda: app.open_release(),
+                             visible=lambda _i: bool(app.new_version)),
             pystray.MenuItem(lambda _i: f"ESP32: {app.device.status}", None, enabled=False),
             pystray.MenuItem("Salir", lambda: app.quit()),
         )
@@ -68,6 +70,12 @@ class Tray:
             self.icon.icon = self._image()
             self.icon.title = f"{APP_NAME} · {MODE_NAMES.get(state[1], '')} · {on}"
         self.icon.update_menu()
+
+    def notify(self, message):
+        try:
+            self.icon.notify(message, APP_NAME)
+        except Exception:
+            pass
 
     def start(self):
         threading.Thread(target=self.icon.run, daemon=True, name="tray").start()

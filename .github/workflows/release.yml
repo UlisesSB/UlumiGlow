@@ -1,0 +1,74 @@
+# Compila UlumiGlow y publica la release en GitHub.
+#   - Al subir una etiqueta (v2.1.0): compila y publica instalador + portable.
+#   - A mano, desde la pestaña Actions: solo compila, para probar sin publicar.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Leer la versión y sus notas
+        shell: bash
+        run: |
+          version=$(cd app && python -c "from ulumiglow import VERSION; print(VERSION, end='')")
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::La etiqueta es $GITHUB_REF_NAME pero VERSION dice $version (app/ulumiglow/__init__.py)"
+            exit 1
+          fi
+          python .github/notas.py "$version" notas.md
+          cat notas.md
+
+      - name: Instalar Inno Setup
+        run: choco install innosetup --version=6.7.1 -y --no-progress
+
+      - name: Compilar
+        shell: cmd
+        run: call app\build.bat
+
+      # Descomprime el portable, marca las DLL como "bajadas de internet"
+      # (igual que Windows al descargarlos) y comprueba que el programa cargue.
+      - name: Probar el portable
+        shell: pwsh
+        run: |
+          Expand-Archive app\dist\UlumiGlow_Portable_*.zip prueba
+          Get-ChildItem prueba -Recurse -Filter *.dll | ForEach-Object {
+            Set-Content $_.FullName -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          }
+          $p = Start-Process prueba\UlumiGlow\UlumiGlow.exe --check -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); $code = "sin respuesta" } else { $code = $p.ExitCode }
+          Get-Content prueba\UlumiGlow\datos\ulumiglow.log
+          if ($code -ne 0) { throw "El portable no arranca ($code)" }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: UlumiGlow
+          path: app/dist/UlumiGlow_*
+          if-no-files-found: error
+
+      - name: Publicar
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=(app/dist/UlumiGlow_Setup_*.exe app/dist/UlumiGlow_Portable_*.zip)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "UlumiGlow ${GITHUB_REF_NAME#v}" --notes-file notas.md
+          fi

@@ -18,6 +18,7 @@ DEFAULTS = {
     # Zona a capturar como fracción del monitor (0..1). Por defecto: 10 % superior.
     "zone": {"preset": "top", "depth": 0.10, "x": 0.0, "y": 0.0, "w": 1.0, "h": 0.10},
     "port": "",                 # vacío = detección automática
+    "notified_version": "",     # última versión nueva que ya se avisó
 }
 
 
